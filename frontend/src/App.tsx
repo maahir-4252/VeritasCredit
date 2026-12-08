@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   BarChart3,
+  Compass,
   FileCheck2,
   Inbox,
   Layers,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import CrossDomainView from "./components/CrossDomainView";
 import GovernanceView from "./components/GovernanceView";
+import GuidedTourPanel, { TOUR_STEPS } from "./components/GuidedTourPanel";
 import QueueView from "./components/QueueView";
 import UnderwritingView from "./components/UnderwritingView";
 import type { LoanRecord, UnderwriteConfig } from "./types";
@@ -48,6 +50,8 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: typeof FileCheck2; subtitle
 export default function App() {
   const [nav, setNav] = useState<NavKey>("underwriting");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
   const [modelKey, setModelKey] = useState("random_forest");
   const [sigma, setSigma] = useState(0.14);
   const [nProbes, setNProbes] = useState(6);
@@ -194,6 +198,54 @@ export default function App() {
 
   const escalatedCount = queueItems.filter((i) => i.compliance_status.startsWith("Escalated")).length;
   const activeNav = NAV_ITEMS.find((n) => n.key === nav)!;
+
+  const executeTourStepAction = (stepId: string) => {
+    if (!config) return;
+    if (stepId === "intro" || stepId === "intake_form" || stepId === "decision_gate") {
+      setNav("underwriting");
+      handleSelectPreset("borderline");
+    } else if (stepId === "live_income_edit") {
+      setNav("underwriting");
+      const base = config.presets.borderline.features;
+      const updated = { ...base, annual_income_k: 85 };
+      skipNextAutoRef.current = true;
+      setActivePreset("borderline");
+      setApplicantName(config.presets.borderline.applicant_name);
+      setLoanPurpose(config.presets.borderline.loan_purpose);
+      setFeatures(updated);
+      runEvaluate(
+        config.presets.borderline.applicant_name,
+        config.presets.borderline.loan_purpose,
+        updated,
+        modelKey,
+        sigma,
+        nProbes,
+        false
+      );
+    } else if (stepId === "path_approval") {
+      setNav("underwriting");
+      if (evalResult?.improvement_plan?.found && evalResult.improvement_plan.recommended_features) {
+        handleEvaluateClick(false, evalResult.improvement_plan.recommended_features);
+      } else {
+        handleSelectPreset("borderline");
+      }
+    } else if (stepId === "prime_case") {
+      setNav("underwriting");
+      handleSelectPreset("prime");
+    } else if (stepId === "escalation_queue") {
+      setNav("queue");
+    } else if (stepId === "clinical_csv") {
+      setNav("cross_domain");
+    } else if (stepId === "governance") {
+      setNav("governance");
+    }
+  };
+
+  const handleSelectTourStep = (idx: number) => {
+    const clamped = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+    setTourStep(clamped);
+    executeTourStepAction(TOUR_STEPS[clamped].id);
+  };
 
   const SidebarContent = (
     <div className="flex flex-col justify-between h-full">
@@ -352,49 +404,81 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 text-xs shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !tourOpen;
+                setTourOpen(next);
+                if (next) handleSelectTourStep(0);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-semibold cursor-pointer transition-colors ${
+                tourOpen
+                  ? "bg-[#14533D] text-white border-[#14533D]"
+                  : "bg-[#FAF9F6] text-[#14533D] border-[#14533D]/30 hover:bg-[#F0F7F4]"
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>{tourOpen ? "Tour Active" : "Guided Tour"}</span>
+            </button>
+
             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] font-medium">
               <Activity className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Reason-Code Pressure Gate Active</span>
-              <span className="sm:hidden">Gate Active</span>
+              <span className="hidden md:inline">Reason-Code Pressure Gate Active</span>
+              <span className="md:hidden">Gate Active</span>
             </span>
           </div>
         </header>
 
-        <div className="p-4 sm:p-6 lg:p-8 max-w-[1380px] w-full mx-auto">
-          {nav === "underwriting" && config && (
-            <UnderwritingView
-              config={config}
-              modelKey={modelKey}
-              sigma={sigma}
-              nProbes={nProbes}
-              liveAutoEval={liveAutoEval}
-              onToggleLiveAutoEval={setLiveAutoEval}
-              activePreset={activePreset}
-              applicantName={applicantName}
-              loanPurpose={loanPurpose}
-              features={features}
-              result={evalResult}
-              loading={evaluating}
-              onSelectPreset={handleSelectPreset}
-              onChangeName={setApplicantName}
-              onChangePurpose={setLoanPurpose}
-              onChangeFeature={(name, val) => setFeatures((prev) => ({ ...prev, [name]: val }))}
-              onEvaluate={handleEvaluateClick}
-            />
-          )}
+        <div className="p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+          <div className={tourOpen ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" : ""}>
+            {tourOpen && (
+              <div className="lg:col-span-4 lg:sticky lg:top-6">
+                <GuidedTourPanel
+                  stepIndex={tourStep}
+                  onSelectStep={handleSelectTourStep}
+                  onTriggerAction={executeTourStepAction}
+                  onClose={() => setTourOpen(false)}
+                />
+              </div>
+            )}
 
-          {nav === "queue" && (
-            <QueueView
-              items={queueItems}
-              modelKey={modelKey}
-              sigma={sigma}
-              onResolve={handleResolveQueue}
-            />
-          )}
+            <div className={tourOpen ? "lg:col-span-8 min-w-0" : ""}>
+              {nav === "underwriting" && config && (
+                <UnderwritingView
+                  config={config}
+                  modelKey={modelKey}
+                  sigma={sigma}
+                  nProbes={nProbes}
+                  liveAutoEval={liveAutoEval}
+                  onToggleLiveAutoEval={setLiveAutoEval}
+                  activePreset={activePreset}
+                  applicantName={applicantName}
+                  loanPurpose={loanPurpose}
+                  features={features}
+                  result={evalResult}
+                  loading={evaluating}
+                  onSelectPreset={handleSelectPreset}
+                  onChangeName={setApplicantName}
+                  onChangePurpose={setLoanPurpose}
+                  onChangeFeature={(name, val) => setFeatures((prev) => ({ ...prev, [name]: val }))}
+                  onEvaluate={handleEvaluateClick}
+                />
+              )}
 
-          {nav === "cross_domain" && <CrossDomainView modelKey={modelKey} sigma={sigma} />}
+              {nav === "queue" && (
+                <QueueView
+                  items={queueItems}
+                  modelKey={modelKey}
+                  sigma={sigma}
+                  onResolve={handleResolveQueue}
+                />
+              )}
 
-          {nav === "governance" && <GovernanceView />}
+              {nav === "cross_domain" && <CrossDomainView modelKey={modelKey} sigma={sigma} />}
+
+              {nav === "governance" && <GovernanceView />}
+            </div>
+          </div>
         </div>
       </main>
     </div>
