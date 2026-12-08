@@ -85,8 +85,8 @@ export default function GovernanceView() {
       )}
 
       {/* Sub-navigation + Filters */}
-      <div className="bg-white border border-[#E6E4DD] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex bg-[#F6F5F1] p-1 rounded-lg border border-[#E6E4DD]">
+      <div className="bg-white border border-[#E6E4DD] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap bg-[#F6F5F1] p-1 rounded-lg border border-[#E6E4DD]">
           {(
             [
               ["curves", "Stability Curves & Heatmaps"],

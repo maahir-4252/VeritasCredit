@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+node_modules/
 frontend/node_modules/
 outputs/video_assets/
 outputs/*.mp4

@@ -180,8 +180,8 @@ export default function QueueView({ items, onResolve }: Props) {
             </div>
           </div>
 
-          <div className="overflow-x-auto max-h-[460px]">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="overflow-x-auto max-h-[460px] -mx-4 px-4 sm:mx-0 sm:px-0">
+            <table className="w-full min-w-[520px] text-left text-xs border-collapse">
               <thead className="sticky top-0 bg-white">
                 <tr className="border-b border-[#E6E4DD] text-[#8C8A82] uppercase tracking-wider">
                   <th className="py-2.5 pr-2 font-semibold">Loan ID</th>

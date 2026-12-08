@@ -23,6 +23,7 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [csvColumns, setCsvColumns] = useState<string[]>([]);
   const [targetCol, setTargetCol] = useState("");
 
   useEffect(() => {
@@ -48,6 +49,30 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
     };
   }, [mode, modelKey, sigma]);
 
+  const handleFileChange = async (file: File | null) => {
+    setCsvFile(file);
+    setError(null);
+    if (!file) {
+      setCsvColumns([]);
+      setTargetCol("");
+      return;
+    }
+    try {
+      const firstChunk = await file.slice(0, 8192).text();
+      const firstLine = firstChunk.split(/\r?\n/)[0] || "";
+      const cols = firstLine
+        .split(",")
+        .map((c) => c.trim().replace(/^"|"$/g, ""))
+        .filter(Boolean);
+      setCsvColumns(cols);
+      if (cols.length > 0) {
+        setTargetCol(cols[cols.length - 1]);
+      }
+    } catch {
+      setCsvColumns([]);
+    }
+  };
+
   const handleUploadAudit = async () => {
     if (!csvFile) return;
     setLoading(true);
@@ -70,8 +95,8 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white border border-[#E6E4DD] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="bg-white border border-[#E6E4DD] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-[#141413]">
             Cross-Domain Screening &amp; Bring-Your-Own-CSV Audit
@@ -81,7 +106,7 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
           </p>
         </div>
 
-        <div className="inline-flex bg-[#F6F5F1] p-1 rounded-lg border border-[#E6E4DD]">
+        <div className="inline-flex flex-wrap bg-[#F6F5F1] p-1 rounded-lg border border-[#E6E4DD] self-start">
           {(
             [
               ["breast_cancer", "Clinical Oncology"],
@@ -93,7 +118,7 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
               key={k}
               type="button"
               onClick={() => setMode(k)}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
                 mode === k ? "bg-white text-[#141413] shadow-xs" : "text-[#57564F]"
               }`}
             >
@@ -104,41 +129,55 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
       </div>
 
       {mode === "custom" && (
-        <div className="bg-white border border-[#E6E4DD] rounded-xl p-5 space-y-4">
+        <div className="bg-white border border-[#E6E4DD] rounded-xl p-4 sm:p-5 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
               <label className="block text-xs font-medium text-[#57564F] mb-1.5">
                 Tabular CSV Dataset
               </label>
               <label className="flex items-center gap-2 px-3 py-2 border border-dashed border-[#C7C4BA] rounded-lg bg-[#FAF9F6] text-xs text-[#57564F] cursor-pointer hover:border-[#14533D]">
-                <UploadCloud className="w-4 h-4 text-[#14533D]" />
+                <UploadCloud className="w-4 h-4 text-[#14533D] shrink-0" />
                 <span className="truncate">{csvFile ? csvFile.name : "Choose .csv file..."}</span>
                 <input
                   type="file"
                   accept=".csv"
                   className="hidden"
-                  onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
+                  onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
                 />
               </label>
             </div>
             <div>
               <label className="block text-xs font-medium text-[#57564F] mb-1.5">
-                Target Column (optional, defaults to last column)
+                Target Column
               </label>
-              <input
-                type="text"
-                placeholder="e.g. target or default_flag"
-                value={targetCol}
-                onChange={(e) => setTargetCol(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] border border-[#DFDDD4] rounded-lg focus:outline-none focus:border-[#14533D]"
-              />
+              {csvColumns.length > 0 ? (
+                <select
+                  value={targetCol}
+                  onChange={(e) => setTargetCol(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F6] border border-[#DFDDD4] rounded-lg focus:outline-none focus:border-[#14533D]"
+                >
+                  {csvColumns.map((col) => (
+                    <option key={col} value={col}>
+                      {col}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  placeholder="Defaults to last CSV column"
+                  value={targetCol}
+                  onChange={(e) => setTargetCol(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-[#FAF9F6] border border-[#DFDDD4] rounded-lg focus:outline-none focus:border-[#14533D]"
+                />
+              )}
             </div>
             <div>
               <button
                 type="button"
                 disabled={!csvFile || loading}
                 onClick={handleUploadAudit}
-                className="w-full py-2 px-4 rounded-lg bg-[#14533D] hover:bg-[#0F3F2E] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-lg bg-[#14533D] hover:bg-[#0F3F2E] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Auto-Profile &amp; Run Compliance Screen
               </button>
@@ -155,23 +194,40 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
       {loading && (
         <div className="bg-white border border-[#E6E4DD] rounded-xl p-10 flex items-center justify-center gap-2 text-sm text-[#57564F]">
           <RefreshCw className="w-4 h-4 animate-spin" />
-          Screening portfolio under verification noise...
+          Screening portfolio under verification noise (σ = {sigma.toFixed(2)})...
         </div>
       )}
 
       {!loading && data && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 bg-white border border-[#E6E4DD] rounded-xl p-5">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-[#141413]">{data.dataset_name}</h3>
-                  <p className="text-xs text-[#57564F]">
-                    {data.model_name} · Test Accuracy{" "}
-                    <strong className="font-mono">{data.test_accuracy.toFixed(3)}</strong> · ROC-AUC{" "}
-                    <strong className="font-mono">{data.test_roc_auc.toFixed(3)}</strong>
-                  </p>
-                </div>
+        <div className="space-y-5 sm:space-y-6">
+          {data.feature_schema && data.feature_schema.length > 0 && (
+            <div className="bg-white border border-[#E6E4DD] rounded-xl p-4 sm:p-5">
+              <h3 className="text-sm font-semibold text-[#141413] mb-3">
+                Auto-Profiled Feature Regimes ({data.feature_schema.length} features)
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {data.feature_schema.map((item) => (
+                  <span
+                    key={item.feature}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#E6E4DD] text-xs"
+                  >
+                    <strong className="text-[#141413]">{item.feature}</strong>
+                    <span className="text-[#14533D] font-mono text-[11px]">{item.type}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            <div className="lg:col-span-7 bg-white border border-[#E6E4DD] rounded-xl p-4 sm:p-5">
+              <div className="mb-3">
+                <h3 className="text-sm font-semibold text-[#141413]">{data.dataset_name}</h3>
+                <p className="text-xs text-[#57564F]">
+                  {data.model_name} · Test Accuracy{" "}
+                  <strong className="font-mono">{data.test_accuracy.toFixed(3)}</strong> · ROC-AUC{" "}
+                  <strong className="font-mono">{data.test_roc_auc.toFixed(3)}</strong>
+                </p>
               </div>
               <img
                 src={`data:image/png;base64,${data.scatter_chart_b64}`}
@@ -180,12 +236,12 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border border-[#E6E4DD] rounded-xl p-5">
+            <div className="lg:col-span-5 bg-white border border-[#E6E4DD] rounded-xl p-4 sm:p-5">
               <h3 className="text-sm font-semibold text-[#141413] mb-3">
                 Screened Decisions ({data.rows.length} cases)
               </h3>
               <div className="overflow-x-auto max-h-[380px]">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full min-w-[340px] text-left text-xs border-collapse">
                   <thead className="sticky top-0 bg-white">
                     <tr className="border-b border-[#E6E4DD] text-[#8C8A82]">
                       <th className="py-2 pr-2 font-semibold">Case</th>
@@ -198,9 +254,11 @@ export default function CrossDomainView({ modelKey, sigma }: Props) {
                     {data.rows.map((r) => (
                       <tr key={r["Case ID"]}>
                         <td className="py-2 pr-2 font-mono">#{r["Case ID"]}</td>
-                        <td className="py-2 px-2 font-mono tabular-nums">{r["P(Risk)"].toFixed(3)}</td>
+                        <td className="py-2 px-2 font-mono tabular-nums">
+                          {r["P(Risk)"].toFixed(3)}
+                        </td>
                         <td className="py-2 px-2 font-mono font-semibold">{r["Trust Score"]}</td>
-                        <td className="py-2 pl-2">
+                        <td className="py-2 pl-2 whitespace-nowrap">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
                               r["Audit Status"] === "Certified"

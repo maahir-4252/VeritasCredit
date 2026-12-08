@@ -45,7 +45,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT_DIR / "outputs"
 RESULTS_DIR = OUTPUT_DIR / "results"
 FIGURES_DIR = OUTPUT_DIR / "figures"
-FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
+FRONTEND_DIST = ROOT_DIR / "dist" if (ROOT_DIR / "dist").exists() else ROOT_DIR / "frontend" / "dist"
 
 app = FastAPI(title="VeritasCredit API — Explainability Under Pressure", version="1.0.0")
 

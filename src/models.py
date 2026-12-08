@@ -74,7 +74,7 @@ def train_model(dataset: DatasetBundle, model_key: str, seed: int = 42) -> Train
         uses_scaler = True
     elif model_key == "random_forest":
         est = RandomForestClassifier(
-            n_estimators=160, max_depth=8, min_samples_leaf=4, random_state=seed, n_jobs=-1
+            n_estimators=160, max_depth=8, min_samples_leaf=4, random_state=seed, n_jobs=1
         )
         uses_scaler = False
     elif model_key == "gradient_boosting":
