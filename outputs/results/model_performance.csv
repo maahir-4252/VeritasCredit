@@ -1,0 +1,13 @@
+dataset,dataset_name,model,model_name,train_accuracy,test_accuracy,test_roc_auc
+credit_risk,Credit Risk & Loan Default,logistic,Logistic Regression (Linear Smooth),0.922,0.932,0.98624
+credit_risk,Credit Risk & Loan Default,random_forest,Random Forest (Axis-Aligned Steps),0.9586666666666667,0.914,0.9765600000000001
+credit_risk,Credit Risk & Loan Default,gradient_boosting,Gradient Boosting (Additive Trees),0.9846666666666667,0.914,0.9828319999999999
+credit_risk,Credit Risk & Loan Default,mlp,MLP Neural Network (Smooth Nonlinear),0.9186666666666666,0.932,0.981872
+breast_cancer,Breast Cancer Wisconsin (Clinical),logistic,Logistic Regression (Linear Smooth),0.9765258215962441,0.972027972027972,0.9960167714884696
+breast_cancer,Breast Cancer Wisconsin (Clinical),random_forest,Random Forest (Axis-Aligned Steps),0.9835680751173709,0.951048951048951,0.9926624737945492
+breast_cancer,Breast Cancer Wisconsin (Clinical),gradient_boosting,Gradient Boosting (Additive Trees),1.0,0.951048951048951,0.9939203354297694
+breast_cancer,Breast Cancer Wisconsin (Clinical),mlp,MLP Neural Network (Smooth Nonlinear),0.8708920187793427,0.8671328671328671,0.9341719077568134
+diabetes_risk,Diabetes Progression Risk (Medical),logistic,Logistic Regression (Linear Smooth),0.7492447129909365,0.7477477477477478,0.833116883116883
+diabetes_risk,Diabetes Progression Risk (Medical),random_forest,Random Forest (Axis-Aligned Steps),0.9244712990936556,0.7747747747747747,0.8383116883116883
+diabetes_risk,Diabetes Progression Risk (Medical),gradient_boosting,Gradient Boosting (Additive Trees),0.972809667673716,0.7567567567567568,0.8084415584415584
+diabetes_risk,Diabetes Progression Risk (Medical),mlp,MLP Neural Network (Smooth Nonlinear),0.7492447129909365,0.7567567567567568,0.798051948051948

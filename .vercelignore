@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+outputs/video_assets/
+outputs/*.mp4
+outputs/*.mp3
+outputs/*.txt
+scripts/
+tests/
+app.py
+.streamlit/

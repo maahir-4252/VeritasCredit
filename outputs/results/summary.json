@@ -1,0 +1,96 @@
+{
+  "n_total_evaluations": 2304,
+  "datasets": [
+    "credit_risk",
+    "breast_cancer",
+    "diabetes_risk"
+  ],
+  "models": [
+    "logistic",
+    "random_forest",
+    "gradient_boosting",
+    "mlp"
+  ],
+  "sigma_grid": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.35,
+    0.5
+  ],
+  "overall_by_explainer": {
+    "lime": {
+      "cosine_similarity": 0.8402,
+      "spearman_corr": 0.6773,
+      "top3_jaccard": 0.6484,
+      "sign_flip_rate": 0.0799,
+      "rel_l2_shift": 0.5268
+    },
+    "shap": {
+      "cosine_similarity": 0.9269,
+      "spearman_corr": 0.8508,
+      "top3_jaccard": 0.7858,
+      "sign_flip_rate": 0.0405,
+      "rel_l2_shift": 0.309
+    }
+  },
+  "at_sigma_020_same_pred": [
+    {
+      "model": "gradient_boosting",
+      "explainer": "lime",
+      "cosine_similarity": 0.8363,
+      "top3_jaccard": 0.6739,
+      "sign_flip_rate": 0.0739
+    },
+    {
+      "model": "gradient_boosting",
+      "explainer": "shap",
+      "cosine_similarity": 0.9383,
+      "top3_jaccard": 0.7891,
+      "sign_flip_rate": 0.0478
+    },
+    {
+      "model": "logistic",
+      "explainer": "lime",
+      "cosine_similarity": 0.8398,
+      "top3_jaccard": 0.6106,
+      "sign_flip_rate": 0.0723
+    },
+    {
+      "model": "logistic",
+      "explainer": "shap",
+      "cosine_similarity": 0.9629,
+      "top3_jaccard": 0.883,
+      "sign_flip_rate": 0.0213
+    },
+    {
+      "model": "mlp",
+      "explainer": "lime",
+      "cosine_similarity": 0.8212,
+      "top3_jaccard": 0.6319,
+      "sign_flip_rate": 0.0681
+    },
+    {
+      "model": "mlp",
+      "explainer": "shap",
+      "cosine_similarity": 0.934,
+      "top3_jaccard": 0.7,
+      "sign_flip_rate": 0.0128
+    },
+    {
+      "model": "random_forest",
+      "explainer": "lime",
+      "cosine_similarity": 0.8526,
+      "top3_jaccard": 0.7136,
+      "sign_flip_rate": 0.0864
+    },
+    {
+      "model": "random_forest",
+      "explainer": "shap",
+      "cosine_similarity": 0.957,
+      "top3_jaccard": 0.8341,
+      "sign_flip_rate": 0.0273
+    }
+  ]
+}
